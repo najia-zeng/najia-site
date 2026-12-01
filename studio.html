@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>娜家修图工作室 · NaStudio</title>
+<title>娜家修图工具 · NaStudio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
@@ -20,6 +20,7 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    position: relative;
   }
   #nj-frame {
     width: 100%;
@@ -31,6 +32,27 @@
     transition: opacity .18s ease;
   }
   #nj-frame.nj-on { opacity: 1; }
+  /* 切换瞬间盖一层提示，避免「点了没反应」的空白感 */
+  #nj-loading {
+    position: absolute; inset: 0; z-index: 6;
+    display: flex; align-items: center; justify-content: center; gap: 11px;
+    background: #f7f6fc; color: #6b6785;
+    font: 500 14px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+  }
+  #nj-loading[hidden] { display: none !important; }
+  .nj-spin {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid #d8cffb; border-top-color: #6b5ce7;
+    animation: nj-spin .7s linear infinite;
+  }
+  @keyframes nj-spin { to { transform: rotate(360deg); } }
+  /* 后台预热用的隐藏 iframe：尺寸正常保证脚本不报错，放在屏外不可见 */
+  #nj-pool {
+    position: fixed; left: -20000px; top: 0;
+    width: 1200px; height: 800px;
+    opacity: 0; pointer-events: none; z-index: -1;
+  }
+  #nj-pool iframe { width: 1200px; height: 800px; border: 0; display: block; }
   @media (max-width: 900px) {
     #nj-stage { height: 78vh; }
   }
@@ -44,14 +66,16 @@
     <div class="workspace">
       <aside class="rail" id="ns-rail"></aside>
       <div class="content-area" id="nj-stage">
+        <div id="nj-loading" hidden><i class="nj-spin"></i><span id="nj-loading-text">正在打开…</span></div>
         <iframe id="nj-frame" src="retouch.html" title="修图工具"></iframe>
+        <div id="nj-pool"></div>
       </div>
     </div>
   </main>
 </div>
 
 <script src="topbar.js"></script>
-<script src="rail.js"></script>
-<script src="studio.js"></script>
+<script src="rail-txt3.js"></script>
+<script src="studio-v2.js"></script>
 </body>
 </html>
