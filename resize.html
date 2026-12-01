@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多尺寸导出 · NaStudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="/img/icon-192.png" type="image/png">
+<link rel="stylesheet" href="assets/pl3.2b7f5d91.css">
+<link rel="stylesheet" href="assets/u2.theme.css">
+<style>
+  /* 多尺寸导出：外壳沿用批量页（pl-*），这里只补本页特有的控件 */
+  .rs-sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rs-size {
+    display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+    border: 1.5px solid #e6e2f5; border-radius: 11px; background: #fff;
+    cursor: pointer; transition: border-color .15s, background .15s; min-width: 0;
+  }
+  .rs-size:hover { border-color: #cfc6f7; }
+  .rs-size.on { border-color: #6b5ce7; background: #f7f5ff; }
+  .rs-size input { margin: 0; accent-color: #6b5ce7; flex: none; }
+  .rs-size .t { min-width: 0; }
+  .rs-size .d { font: 600 13px/1.35 system-ui, "Microsoft YaHei", sans-serif; color: #2c2545; white-space: nowrap; }
+  .rs-size .s { font: 400 11px/1.35 system-ui, "Microsoft YaHei", sans-serif; color: #8b879c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rs-custom { display: flex; align-items: center; gap: 6px; margin-top: 9px; }
+  .rs-custom input {
+    width: 66px; height: 34px; padding: 0 9px; text-align: center;
+    border: 1.5px solid #e6e2f5; border-radius: 9px; font: 500 13px/1 system-ui, "Microsoft YaHei", sans-serif;
+    color: #2c2545; outline: none; background: #fff;
+  }
+  .rs-custom input:focus { border-color: #6b5ce7; }
+  .rs-custom span { color: #8b879c; font-size: 13px; }
+  .rs-custom button {
+    height: 34px; padding: 0 12px; border: 1.5px solid #ded7fb; border-radius: 9px;
+    background: #f7f5ff; color: #534AB7; font: 600 12.5px/1 system-ui, "Microsoft YaHei", sans-serif;
+    cursor: pointer;
+  }
+  .rs-custom button:hover { background: #efeaff; }
+  .rs-fmt { display: flex; gap: 16px; flex-wrap: wrap; }
+  .rs-fmt label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #4a4560; cursor: pointer; }
+  .rs-fmt input { margin: 0; accent-color: #6b5ce7; }
+
+  .rs-prev-hd { display: flex; align-items: baseline; gap: 9px; margin-bottom: 10px; }
+  .rs-prev-hd b { font: 600 14px/1.4 system-ui, "Microsoft YaHei", sans-serif; color: #2c2545; }
+  .rs-prev-hd span { font: 400 12px/1.4 system-ui, "Microsoft YaHei", sans-serif; color: #8b879c; }
+  .rs-prev {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    border-radius: 14px; border: 1px solid #ece9f6; overflow: hidden;
+    background: #fff; min-height: 240px; flex: 1;
+    background-image: linear-gradient(45deg, #f3f1fa 25%, transparent 25%),
+                      linear-gradient(-45deg, #f3f1fa 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #f3f1fa 75%),
+                      linear-gradient(-45deg, transparent 75%, #f3f1fa 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .rs-prev canvas { max-width: 100%; max-height: 100%; display: block; }
+  .rs-prev-empty { color: #a5a1bb; font: 400 13px/1.7 system-ui, "Microsoft YaHei", sans-serif; text-align: center; padding: 30px; }
+  .rs-meta {
+    margin-top: 10px; font: 400 12px/1.7 system-ui, "Microsoft YaHei", sans-serif; color: #8b879c;
+    display: flex; gap: 14px; flex-wrap: wrap;
+  }
+  .rs-meta b { color: #534AB7; font-weight: 600; }
+  .rs-side-inner { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  /* 核心按钮常驻左卡底部：内容再多也不用滚到底才找得到 */
+  .pl-card.pl-func { display: flex; flex-direction: column; overflow-y: auto; }
+  .pl-card.pl-func > * { flex: none; }
+  #rsGo { position: sticky; bottom: 0; z-index: 3; margin-top: 12px; box-shadow: 0 -6px 14px rgba(247, 246, 252, .95); }
+</style>
+</head>
+<body class="pl-body">
+<div id="app">
+
+<aside class="nsrail" id="ns-rail"></aside>
+
+<main class="pl-page">
+
+  <div class="pl-hdr">
+    <h1>多尺寸<em>导出</em></h1>
+    <p>一张白底图，一次出齐各个平台要用的尺寸。产品完整保留、不裁切，四周自动补上原图背景色。</p>
+  </div>
+
+  <div class="pl-wrap">
+
+    <section class="pl-card pl-func">
+
+      <div class="pl-note" id="rsNote">
+        图片只在你的电脑里处理，不上传、不联网。生成的图会打成一个 zip 下载。
+      </div>
+
+      <div class="pl-sec">
+        <div class="pl-sec-t">① 选择原图</div>
+        <label class="pl-pick" id="rsPickIn">
+          <div class="pl-pick-ico">＋</div>
+          <div>
+            <div class="pl-pick-t" id="rsInT">点击上传 · 拖进来 · 粘贴</div>
+            <div class="pl-pick-s" id="rsInSub">支持 JPG / PNG，建议 2000px 以上</div>
+          </div>
+          <input type="file" id="rsInput" accept="image/jpeg,image/png,image/webp,image/bmp">
+        </label>
+      </div>
+
+      <div class="pl-sec">
+        <div class="pl-sec-t">② 勾选要导出的尺寸</div>
+        <div class="rs-sizes" id="rsSizes"></div>
+        <div class="rs-custom">
+          <input type="number" id="rsW" placeholder="宽" min="50" max="8000">
+          <span>×</span>
+          <input type="number" id="rsH" placeholder="高" min="50" max="8000">
+          <button type="button" id="rsAddC">加这个尺寸</button>
+        </div>
+        <p class="pl-hint" id="rsHint">勾几个就出几个文件，文件名自动带尺寸。</p>
+      </div>
+
+      <div class="pl-sec">
+        <div class="pl-sec-t">③ 导出格式</div>
+        <div class="rs-fmt">
+          <label><input type="radio" name="rsFmt" value="jpeg" checked> JPG（体积小，白底图首选）</label>
+          <label><input type="radio" name="rsFmt" value="png"> PNG（无损，体积大）</label>
+        </div>
+      </div>
+
+      <button type="button" class="pl-go" id="rsGo" disabled>生成并下载</button>
+
+    </section>
+
+    <section class="pl-card pl-side">
+      <div class="rs-side-inner">
+        <div class="rs-prev-hd">
+          <b>补边预览</b>
+          <span id="rsPrevS">选好图后显示</span>
+        </div>
+        <div class="rs-prev" id="rsPrev">
+          <div class="rs-prev-empty">选一张图，这里会显示<br>补边之后的样子</div>
+        </div>
+        <div class="rs-meta" id="rsMeta"></div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+</div>
+<script src="nj-trial.js"></script>
+<script src="topbar.js"></script>
+<script src="rail-txt4.js"></script>
+<script src="resize.js"></script>
+</body>
+</html>
