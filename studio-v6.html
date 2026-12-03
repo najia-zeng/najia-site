@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>娜家修图工具 · NaStudio（快版 v6）</title>
+<!-- v6 独立快版：不再外链 Google Fonts，直接用 CSS 里已有的系统字体回退，
+     省掉一次国内常常要等几秒的「渲染阻塞」请求。原 studio.html 一字未动。 -->
+<meta name="theme-color" content="#6b5ce7">
+<link rel="icon" href="img/icon-192.png" type="image/png">
+<link rel="stylesheet" href="topbar.css">
+<link rel="stylesheet" href="assets/nr.54a82120.css">
+<link rel="stylesheet" href="assets/u2.theme.css">
+<style>
+  /* 总入口外壳：左侧沿用修图页左栏，右侧整块交给工具页 */
+  #nj-stage {
+    display: block !important;
+    padding: 0 !important;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  /* v6：默认就可见，不再等 iframe 的 load 事件才淡入。
+     load 要等所有图片/字体/脚本下完，页面主体其实早就画好了。 */
+  #nj-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #f7f6fc;
+    opacity: 1;
+    transition: opacity .18s ease;
+  }
+  #nj-frame.nj-on { opacity: 1; }
+  /* 首屏与切换时都盖一层提示，避免「点了没反应」的空白感 */
+  #nj-loading {
+    position: absolute; inset: 0; z-index: 6;
+    display: flex; align-items: center; justify-content: center; gap: 11px;
+    background: #f7f6fc; color: #6b6785;
+    font: 500 14px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+  }
+  #nj-loading[hidden] { display: none !important; }
+  .nj-spin {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid #d8cffb; border-top-color: #6b5ce7;
+    animation: nj-spin .7s linear infinite;
+  }
+  @keyframes nj-spin { to { transform: rotate(360deg); } }
+  /* 后台预热用的隐藏 iframe：尺寸正常保证脚本不报错，放在屏外不可见 */
+  #nj-pool {
+    position: fixed; left: -20000px; top: 0;
+    width: 1200px; height: 800px;
+    opacity: 0; pointer-events: none; z-index: -1;
+  }
+  #nj-pool iframe { width: 1200px; height: 800px; border: 0; display: block; }
+  @media (max-width: 900px) {
+    #nj-stage { height: 78vh; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="ns-topbar"></div>
+  <main class="content">
+    <div class="workspace">
+      <aside class="rail" id="ns-rail"></aside>
+      <div class="content-area" id="nj-stage">
+        <div id="nj-loading"><i class="nj-spin"></i><span id="nj-loading-text">正在打开…</span></div>
+        <iframe id="nj-frame" src="retouch.html" title="修图工具"></iframe>
+        <div id="nj-pool"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="topbar.js"></script>
+<script src="rail-txt3.js"></script>
+<script src="studio-v6.js"></script>
+</body>
+</html>
