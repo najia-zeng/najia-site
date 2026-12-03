@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>娜家修图工具 · NaStudio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
+<!-- 2026-12-03 娜家说「切」：主地址正式换成 v6 快版加载链路。
+     旧版完整备份在 studio-v4-20261203.html（引用 studio-v4.js），随时可回退。
+     不再外链 Google Fonts，用 CSS 里已有的系统字体回退，省掉渲染阻塞请求。 -->
 <meta name="theme-color" content="#6b5ce7">
 <link rel="icon" href="img/icon-192.png" type="image/png">
 <link rel="stylesheet" href="topbar.css">
@@ -22,17 +22,19 @@
     overflow: hidden;
     position: relative;
   }
+  /* 默认就可见，不再等 iframe 的 load 事件才淡入。
+     load 要等所有图片/字体/脚本下完，页面主体其实早就画好了。 */
   #nj-frame {
     width: 100%;
     height: 100%;
     border: 0;
     display: block;
     background: #f7f6fc;
-    opacity: 0;
+    opacity: 1;
     transition: opacity .18s ease;
   }
   #nj-frame.nj-on { opacity: 1; }
-  /* 切换瞬间盖一层提示，避免「点了没反应」的空白感 */
+  /* 首屏与切换时都盖一层提示，避免「点了没反应」的空白感 */
   #nj-loading {
     position: absolute; inset: 0; z-index: 6;
     display: flex; align-items: center; justify-content: center; gap: 11px;
@@ -66,7 +68,7 @@
     <div class="workspace">
       <aside class="rail" id="ns-rail"></aside>
       <div class="content-area" id="nj-stage">
-        <div id="nj-loading" hidden><i class="nj-spin"></i><span id="nj-loading-text">正在打开…</span></div>
+        <div id="nj-loading"><i class="nj-spin"></i><span id="nj-loading-text">正在打开…</span></div>
         <iframe id="nj-frame" src="retouch.html" title="修图工具"></iframe>
         <div id="nj-pool"></div>
       </div>
@@ -76,6 +78,6 @@
 
 <script src="topbar.js"></script>
 <script src="rail-txt3.js"></script>
-<script src="studio-v4.js"></script>
+<script src="studio-v6.js"></script>
 </body>
 </html>
