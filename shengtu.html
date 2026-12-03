@@ -6,6 +6,12 @@
 <title>生图工作台 · NaStudio</title>
 <!-- 自用工作台，不对外的：不收录、不进任何导航 -->
 <meta name="robots" content="noindex,nofollow">
+<script>
+  /* 自用工作台：两个提示词页内置 6 次体验门（同源 key nj_lic_kc）。
+     这里在 iframe 加载前先写入解锁标记，内层读到即不限次；
+     原页面本身一个字节没改，单独打开仍按它自己的规则走。 */
+  try { localStorage.setItem('nj_lic_kc', '1'); } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
