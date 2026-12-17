@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能体 · 光影效果提示词</title>
+<!-- 内部自用：不收录、不进任何对外导航 -->
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/kcb.css?v=8962bb23">
+<link rel="manifest" href="/manifest-kc.webmanifest">
+<meta name="theme-color" content="#6b5ce7">
+<link rel="icon" href="/img/icon-kc-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/icon-kc-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="提示词·光影">
+<link rel="stylesheet" href="topbar.css">
+<style>
+/* 光影配方卡片：只在本页追加，不动任何现有 CSS 文件 */
+.light-list{display:flex;flex-direction:column;gap:8px}
+.light-card{display:block;width:100%;text-align:left;border:1px solid var(--border);border-radius:8px;background:#fff;padding:10px 12px;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s}
+.light-card:hover{border-color:#b9aef2;background:#faf9ff}
+.light-card.on{border-color:#6b5ce7;background:#f4f1ff;box-shadow:inset 0 0 0 1px #6b5ce7}
+.light-name{font-size:13.5px;font-weight:600;color:#2c2c2a;line-height:1.5}
+.light-card.on .light-name{color:#26215C}
+.light-sub{font-size:12px;color:#7a7788;line-height:1.6;margin-top:3px}
+.light-term{font-size:11px;color:#a09db0;margin-left:6px;font-weight:400}
+.use-steps{margin-top:18px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:#faf9ff;font-size:12.5px;line-height:1.9;color:#55526a}
+.use-steps b{color:#26215C;font-weight:600}
+.up-row .up-area{flex:1 1 100%;min-width:0}
+.local-tag{display:inline-block;margin-top:6px;font-size:11.5px;color:#8a6d1f;background:#FFF8E6;border:1px solid #F0D9A0;border-radius:5px;padding:2px 7px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="assets/kcl.pre.js?v=20261217"></script>
+<script src="topbar.js"></script>
+<script src="assets/kcl.js?v=20261217"></script>
+</body>
+</html>

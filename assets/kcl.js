@@ -1,13 +1,19 @@
 /* ============================================================
-   光影效果提示词 · 内部自用版（第一步：不接模型，只拼提示词）
+   光影效果提示词 · 展示版
    ------------------------------------------------------------
-   加第六种光效 = 往 LIGHTS 里加一行，选项与提示词自动生成。
-   骨架 / 画质收尾词全局只存一份，改一次所有光效同时生效。
-   图片仅本地预览，不上传、不参与生成。
+   5 条完整提示词直接铺在页面上，每条各自带「复制」按钮。
+   不上传图片、不选择、不生成、不接模型，纯前端拼字符串。
+   加第六种光效 = 往 LIGHTS 里加一行，卡片与提示词自动生成。
+   骨架 / 画质收尾词全局只存一份，改一次 5 条同时生效。
+   ------------------------------------------------------------
+   bg:true = 该配方自带背景渐变，句尾不再写「不更换背景」，
+   避免和配方里的「深棕/冷灰渐变背景」自相矛盾。
    ============================================================ */
 
-var SKELETON = "严格保持原图的场景、构图、色彩与产品不变，只对画面的光影效果做调整：{recipe}。{quality}。不新增物体、不更换背景、产品形状与包装文字不变形。";
+var SKELETON = "严格保持原图的场景、构图、色彩与产品不变，只对画面的光影效果做调整：{recipe}。{quality}。{tail}";
 var QUALITY = "无灰雾、不发灰、明暗层次鲜明干净、超清材质细节，整体画面通透干净";
+var TAIL = "不新增物体、不更换背景、产品形状与包装文字不变形。";
+var TAIL_BG = "不新增物体、产品形状与包装文字不变形。";
 
 var LIGHTS = [
   { id: 'directional', name: '暗调聚光', term: '定向光',
@@ -19,73 +25,37 @@ var LIGHTS = [
   { id: 'lowsun', name: '斜阳长影', term: '低角度斜射光',
     sub: '傍晚低角度暖光斜着进来，拉出长影子，安静有氛围',
     recipe: '黄金时刻的自然阳光以低角度暖色斜射入画，投出柔和且拉长的方向性阴影，产品表面带温润的反射高光，静物构图安静有艺术感', thumb: '' },
-  { id: 'warmsoft', name: '暖调柔光', term: '圆形柔光',
+  { id: 'warmsoft', name: '暖调柔光', term: '圆形柔光', bg: true,
     sub: '深棕渐变背景，一团圆形柔光把产品和台面轻轻托起，膏霜表面更丝滑',
     recipe: '深棕渐变背景，一团圆形柔光聚焦打亮产品与承托台面，瓶身出现柔和透光反射，膏霜表面呈现丝滑高光，阴影柔和渐变，温润高级', thumb: '' },
-  { id: 'coolspot', name: '冷调聚光', term: '圆形聚光',
+  { id: 'coolspot', name: '冷调聚光', term: '圆形聚光', bg: true,
     sub: '冷灰渐变背景，一圈圆形聚光把产品框出来，明暗利落、主体突出',
     recipe: '给场景增加一圈圆形聚光，打亮背景、产品与台面，背景为高级冷调灰的深浅渐变，高对比通透锐利，主体突出', thumb: '' }
 ];
 
-var cur = '';
-var $ = function (id) { return document.getElementById(id); };
-
 function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 
-function renderLights() {
-  var box = $('lightList');
+function build(L) {
+  return SKELETON.replace('{recipe}', L.recipe)
+                 .replace('{quality}', QUALITY)
+                 .replace('{tail}', L.bg ? TAIL_BG : TAIL);
+}
+
+function renderCards() {
+  var box = document.getElementById('cardList');
   if (!box) return;
   box.innerHTML = '';
-  LIGHTS.forEach(function (L) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'light-card' + (cur === L.id ? ' on' : '');
-    b.innerHTML = '<div class="light-name">' + esc(L.name) + '<span class="light-term">' + esc(L.term) + '</span></div>' +
-                  '<div class="light-sub">' + esc(L.sub) + '</div>';
-    b.onclick = function () { cur = L.id; renderLights(); };
-    box.appendChild(b);
+  LIGHTS.forEach(function (L, i) {
+    var c = document.createElement('div');
+    c.className = 'prompt-card lp-card';
+    c.innerHTML = '<div class="prompt-card-title">' + (i < 9 ? '0' : '') + (i + 1) + ' · ' + esc(L.name) +
+                  '<span class="light-term">' + esc(L.term) + '</span>' +
+                  (L.bg ? '<span class="lp-bg-tag">含背景渐变</span>' : '') + '</div>' +
+                  '<div class="lp-sub">' + esc(L.sub) + '</div>' +
+                  '<div class="prompt-card-body">' + esc(build(L)) + '</div>' +
+                  '<button class="prompt-copy" onclick="copyPrompt(this)">复制</button>';
+    box.appendChild(c);
   });
-}
-
-function dOver(e, el) { e.preventDefault(); el.style.borderColor = 'var(--text-sec)'; el.style.background = '#f3f3f6'; }
-function dLeave(e, el) { if (!el.classList.contains('has')) { el.style.borderColor = ''; el.style.background = ''; } }
-function dDrop(e, el) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) k(f); }
-function fSel(e) { var f = e.target.files[0]; if (f) k(f); }
-function k(f) {
-  var r = new FileReader();
-  r.onload = function (ev) {
-    var a = $('pArea'), c = $('pContent');
-    a.classList.add('has');
-    c.innerHTML = '<img src="' + ev.target.result + '" class="up-prev">' +
-                  '<button class="up-rm" onclick="event.stopPropagation();clearF()">×</button>';
-  };
-  r.readAsDataURL(f);
-}
-function clearF() {
-  $('pFile').value = '';
-  var a = $('pArea'), c = $('pContent');
-  a.classList.remove('has'); a.style.borderColor = ''; a.style.background = '';
-  c.innerHTML = '<div class="up-ico">↑</div><div class="up-txt">点击上传产品图</div><div class="up-hint">拖拽图片至此或点击浏览</div>';
-}
-
-function generate() {
-  if (!cur) { alert('请先选一种光影效果'); return; }
-  var L = null;
-  LIGHTS.forEach(function (x) { if (x.id === cur) L = x; });
-  if (!L) return;
-  var text = SKELETON.replace('{recipe}', L.recipe).replace('{quality}', QUALITY);
-  $('vEmpty').style.display = 'none';
-  $('vRes').style.display = 'block';
-  $('rActions').style.display = 'flex';
-  $('resTitle').textContent = L.name + ' · 完整提示词';
-  $('resBody').textContent = text;
-}
-
-function resetAll() {
-  clearF(); cur = ''; renderLights();
-  $('vRes').style.display = 'none';
-  $('rActions').style.display = 'none';
-  $('vEmpty').style.display = 'flex';
 }
 
 function copyPrompt(btn) {
@@ -108,12 +78,4 @@ function copyPrompt(btn) {
 }
 
 window.copyPrompt = copyPrompt;
-window.clearF = clearF;
-window.generate = generate;
-window.resetAll = resetAll;
-window.dOver = dOver;
-window.dLeave = dLeave;
-window.dDrop = dDrop;
-window.fSel = fSel;
-window.$ = $;
-renderLights();
+renderCards();
