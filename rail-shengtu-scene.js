@@ -1,10 +1,12 @@
 /* ============================================================
-   生图工作台 · 左侧导航（独立地址版，自用，不对外）
+   生图工作台 · 左侧导航（6 项版，自用，不对外）
    ------------------------------------------------------------
    2026-12-17 娜家拍板：在「光影效果提示词」下面加第 6 项「场景测试台」，
    指向本机 127.0.0.1:8903，新窗口打开，不进 iframe、不上传功能页。
+   22:44 娜家说「切」：主地址 shengtu.html 与独立地址 shengtu-scene.html
+   均引用本脚本；旧 rail-shengtu.js 原样保留作备份，shengtu.js 未动。
    ★ 原有 5 项的图标、文案、样式、iframe 切换行为照发布版原样重建。
-   ★ 旧文件 rail-shengtu.js / shengtu.js / shengtu.html 一律不动、不覆盖。
+   ★ logo 链接按当前页文件名回指，两个地址各自自洽。
    ★ 外壳 shengtu.js 以捕获阶段接管 a.rail-card 的点击并 preventDefault
      改 iframe，故第 6 项用 div 而不是 a，target=_blank 才不会被吃掉。
    归属：界面层（小B）。功能代码请勿在此文件内添加。
@@ -54,7 +56,7 @@
 
   var html =
     '<div class="' + P + '-brand">' +
-      '<a class="' + P + '-logo-link" href="shengtu-scene.html" title="\u751f\u56fe\u5de5\u4f5c\u53f0"><img class="' + P + '-logo" src="img/logo.png" alt="NaStudio \u5a1c\u5bb6\u89c6\u89c9"></a>' +
+      '<a class="' + P + '-logo-link" href="' + (page || 'shengtu.html') + '" title="\u751f\u56fe\u5de5\u4f5c\u53f0"><img class="' + P + '-logo" src="img/logo.png" alt="NaStudio \u5a1c\u5bb6\u89c6\u89c9"></a>' +
       '<div>' +
         '<div class="' + P + '-name">\u751f\u56fe\u5de5\u4f5c\u53f0</div>' +
         '<div class="' + P + '-sub">NAJIA PROMPT STUDIO</div>' +
